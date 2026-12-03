@@ -84,7 +84,9 @@ func traverse(context Context, matchingNode *CandidateNode, operation *Operation
 
 	case SequenceNode:
 		log.Debugf("its a sequence of %v things!", len(matchingNode.Content))
-		return traverseArray(matchingNode, operation, operation.Preferences.(traversePreferences))
+		prefs := operation.Preferences.(traversePreferences)
+		prefs.DontAutoCreate = prefs.DontAutoCreate || context.DontAutoCreate
+		return traverseArray(matchingNode, operation, prefs)
 
 	default:
 		return list.New(), nil
@@ -169,6 +171,7 @@ func traverseArrayIndices(context Context, matchingNode *CandidateNode, indicesT
 
 	switch matchingNode.Kind {
 	case SequenceNode:
+		prefs.DontAutoCreate = prefs.DontAutoCreate || context.DontAutoCreate
 		return traverseArrayWithIndices(matchingNode, indicesToTraverse, prefs)
 	case MappingNode:
 		return traverseMapWithIndices(context, matchingNode, indicesToTraverse, prefs)
@@ -220,6 +223,10 @@ func traverseArrayWithIndices(node *CandidateNode, indices []*CandidateNode, pre
 		}
 		indexToUse := index
 		contentLength := len(node.Content)
+		if prefs.DontAutoCreate && index >= contentLength {
+			// read-only traversal (e.g. del, ?): do not pad the array with nulls
+			continue
+		}
 		for contentLength <= index {
 			if contentLength == 0 {
 				// default to nice yaml formatting

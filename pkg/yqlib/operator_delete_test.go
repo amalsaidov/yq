@@ -49,6 +49,14 @@ var deleteOperatorScenarios = []expressionScenario{
 	},
 	{
 		skipDoc:    true,
+		document:   `a: [1,2,3]`,
+		expression: `del(.a[5])`,
+		expected: []string{
+			"D0, P[], (!!map)::a: [1, 2, 3]\n",
+		},
+	},
+	{
+		skipDoc:    true,
 		document:   `[0, {a: cat, b: dog}]`,
 		expression: `.[1] | del(.a)`,
 		expected: []string{
